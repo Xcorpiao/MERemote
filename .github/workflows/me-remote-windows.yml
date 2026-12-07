@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [me-remote-dev]
-    paths: ['.github/workflows/me-remote-windows.yml']
+    paths: ['.github/workflows/me-remote-windows.yml', 'flutter/**', 'src/**', 'res/**', 'libs/**']
 permissions:
   contents: read
 env:

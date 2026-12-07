@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
@@ -89,11 +90,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         alignment: Alignment.center,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            Text('ME Remote', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Color(0xFF19668B))),
-            Text('Locações e Suprimentos', style: TextStyle(fontSize: 11)),
-            SizedBox(height: 8),
-            Text('Baseado no RustDesk', style: TextStyle(fontSize: 10)),
+          children: [
+            SvgPicture.asset('assets/me_remote_logo.svg', width: 128, height: 55, semanticsLabel: 'ME'),
+            const Text('ME Remote', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Color(0xFF19668B))),
+            const Text('Locações e Suprimentos', style: TextStyle(fontSize: 11)),
+            const SizedBox(height: 8),
+            const Text('Baseado no RustDesk', style: TextStyle(fontSize: 10)),
           ],
         ),
       ),
