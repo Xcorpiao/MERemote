@@ -32,7 +32,7 @@ class DesktopHomePage extends StatefulWidget {
   State<DesktopHomePage> createState() => _DesktopHomePageState();
 }
 
-const borderColor = Color(0xFF2F65BA);
+const borderColor = Color(0xFF19668B);
 
 class _DesktopHomePageState extends State<DesktopHomePage>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
@@ -87,7 +87,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
       Align(
         alignment: Alignment.center,
-        child: loadLogo(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Text('ME Remote', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Color(0xFF19668B))),
+            Text('Locações e Suprimentos', style: TextStyle(fontSize: 11)),
+            SizedBox(height: 8),
+            Text('Baseado no RustDesk', style: TextStyle(fontSize: 10)),
+          ],
+        ),
       ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
