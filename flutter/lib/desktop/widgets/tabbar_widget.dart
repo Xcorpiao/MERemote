@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -649,12 +650,12 @@ class _DesktopTabState extends State<DesktopTab>
                       child: Row(children: [
                         Offstage(
                           offstage: !showLogo,
-                          child: loadIcon(16),
+                          child: SvgPicture.asset('assets/me_remote_logo.svg', width: 27, height: 16, semanticsLabel: 'ME Remote'),
                         ),
                         Offstage(
-                            offstage: !showTitle,
+                            offstage: !showTitle && !isMainWindow,
                             child: const Text(
-                              "RustDesk",
+                              "ME Remote",
                               style: TextStyle(fontSize: 13),
                             ).marginOnly(left: 2))
                       ]).marginOnly(
