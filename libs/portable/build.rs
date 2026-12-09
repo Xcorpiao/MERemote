@@ -4,6 +4,9 @@ fn main() {
         use std::io::Write;
         let mut res = winres::WindowsResource::new();
         res.set_icon("../../res/icon.ico")
+            .set("ProductName", "ME Remote")
+            .set("FileDescription", "ME Remote - Suporte Tecnico")
+            .set("CompanyName", "ME Locacoes e Suprimentos")
             .set_language(winapi::um::winnt::MAKELANGID(
                 winapi::um::winnt::LANG_ENGLISH,
                 winapi::um::winnt::SUBLANG_ENGLISH_US,
