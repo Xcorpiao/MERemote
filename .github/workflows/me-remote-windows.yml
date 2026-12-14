@@ -134,42 +134,30 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
-      - name: Ensure unzip is available for Flutter setup
-        shell: bash
-        run: |
-          if ! command -v unzip >/dev/null 2>&1; then
-            mkdir -p "$RUNNER_TEMP/me-tools"
-            cat > "$RUNNER_TEMP/me-tools/unzip" <<'EOF'
-          #!/usr/bin/env bash
-          set -euo pipefail
-          archive=""
-          dest="."
-          while [[ $# -gt 0 ]]; do
-            case "$1" in
-              -d) dest="$2"; shift 2 ;;
-              -*) shift ;;
-              *) archive="$1"; shift ;;
-            esac
-          done
-          test -n "$archive"
-          mkdir -p "$dest"
-          tar -xf "$archive" -C "$dest"
-          EOF
-            chmod +x "$RUNNER_TEMP/me-tools/unzip"
-            cygpath -w "$RUNNER_TEMP/me-tools" >> "$GITHUB_PATH"
-          fi
-
-      - name: Install flutter
+      - name: Install Flutter SDK using PowerShell
         id: flutter
-        # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
-        # subosito only ships an x64 Windows SDK (Flutter's release manifest lists x64 only),
-        # so it installs x64 on both arches. The arm64 runner re-bootstraps Dart to arm64 in
-        # the next step.
-        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225  # v2.12.0; https://github.com/subosito/flutter-action/issues/277
-        with:
-          channel: "stable"
-          flutter-version: ${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION }}
-          architecture: x64
+        shell: pwsh
+        run: |
+          $version = $env:FLUTTER_VERSION
+          $root = Join-Path $env:RUNNER_TOOL_CACHE "flutter\stable-$version-x64"
+          $zip = Join-Path $env:RUNNER_TEMP "flutter-$version.zip"
+          $stage = Join-Path $env:RUNNER_TEMP "me-flutter-extract"
+          $manifest = Invoke-RestMethod 'https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json'
+          $release = $manifest.releases | Where-Object { $_.version -eq $version -and $_.channel -eq 'stable' -and $_.archive -match 'stable\.zip$' -and $_.dart_sdk_arch -ne 'arm64' } | Select-Object -First 1
+          if (-not $release -or -not $release.sha256) { throw "Flutter release or SHA256 unavailable: $version" }
+          Invoke-WebRequest -Uri ($manifest.base_url + '/' + $release.archive) -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $release.sha256) { throw 'Flutter SDK SHA256 mismatch' }
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
+          if (-not (Test-Path (Join-Path $stage 'flutter\bin\flutter.bat'))) { throw 'Flutter archive missing executable' }
+          if (Test-Path $root) { Remove-Item $root -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path (Split-Path $root) | Out-Null
+          Move-Item (Join-Path $stage 'flutter') $root
+          "FLUTTER_ROOT=$root" >> $env:GITHUB_ENV
+          "PUB_CACHE=$root\.pub-cache" >> $env:GITHUB_ENV
+          "$root\bin" >> $env:GITHUB_PATH
+          "CACHE-PATH=$root" >> $env:GITHUB_OUTPUT
+          git config --global --add safe.directory ($root -replace '\\','/')
 
       - name: Verify Flutter SDK installation
         shell: pwsh
