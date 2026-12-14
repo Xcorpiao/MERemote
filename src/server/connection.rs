@@ -841,6 +841,7 @@ impl Connection {
                                         conn.inner.clone(), conn.can_sub_clipboard_service());
                                 }
                             } else if &name == "audio" {
+                                let enabled = enabled && !cfg!(target_os = "windows");
                                 conn.audio = enabled;
                                 conn.send_permission(Permission::Audio, enabled).await;
                                 if conn.authorized {
@@ -2423,7 +2424,7 @@ impl Connection {
     }
 
     fn audio_enabled(&self) -> bool {
-        self.audio && !self.disable_audio
+        !cfg!(target_os = "windows") && self.audio && !self.disable_audio
     }
 
     #[cfg(any(target_os = "windows", feature = "unix-file-copy-paste"))]
@@ -2760,6 +2761,11 @@ impl Connection {
 
     #[inline]
     pub fn is_permission_enabled_locally(enable_prefix_option: &str) -> bool {
+        if cfg!(target_os = "windows") && matches!(enable_prefix_option,
+            keys::OPTION_ENABLE_AUDIO | keys::OPTION_ENABLE_CAMERA | keys::OPTION_ENABLE_TERMINAL |
+            keys::OPTION_ENABLE_TUNNEL | keys::OPTION_ENABLE_REMOTE_PRINTER) {
+            return false;
+        }
         #[cfg(feature = "flutter")]
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
@@ -2780,6 +2786,11 @@ impl Connection {
         enable_prefix_option: &str,
         control_permissions: &Option<ControlPermissions>,
     ) -> bool {
+        if cfg!(target_os = "windows") && matches!(enable_prefix_option,
+            keys::OPTION_ENABLE_AUDIO | keys::OPTION_ENABLE_CAMERA | keys::OPTION_ENABLE_TERMINAL |
+            keys::OPTION_ENABLE_TUNNEL | keys::OPTION_ENABLE_REMOTE_PRINTER) {
+            return false;
+        }
         use hbb_common::rendezvous_proto::control_permissions::Permission;
         if let Some(control_permissions) = control_permissions {
             let permission = match enable_prefix_option {
@@ -3590,6 +3601,13 @@ impl Connection {
                     }
                 }
                 Some(message::Union::FileAction(fa)) => {
+                    if cfg!(target_os = "windows") {
+                        if let Some(file_action::Union::Send(s)) = fa.union.as_ref() {
+                            if JobType::from_proto(s.file_type) == JobType::Printer {
+                                return true;
+                            }
+                        }
+                    }
                     let mut handle_fa = self.file_transfer.is_some();
                     if !handle_fa {
                         if let Some(file_action::Union::Send(s)) = fa.union.as_ref() {
@@ -4059,7 +4077,7 @@ impl Connection {
                         _ => {}
                     },
                     Some(misc::Union::AudioFormat(format)) => {
-                        if !self.disable_audio {
+                        if !cfg!(target_os = "windows") && !self.disable_audio {
                             // Drop the audio sender previously.
                             drop(std::mem::replace(&mut self.audio_sender, None));
                             self.audio_sender = Some(start_audio_thread());
@@ -4160,7 +4178,7 @@ impl Connection {
                     _ => {}
                 },
                 Some(message::Union::AudioFrame(frame)) => {
-                    if !self.disable_audio {
+                    if !cfg!(target_os = "windows") && !self.disable_audio {
                         if let Some(sender) = &self.audio_sender {
                             allow_err!(sender.send(MediaData::AudioFrame(Box::new(frame))));
                         } else {
@@ -4171,6 +4189,12 @@ impl Connection {
                     }
                 }
                 Some(message::Union::VoiceCallRequest(request)) => {
+                    if cfg!(target_os = "windows") {
+                        if request.is_connect {
+                            self.send(new_voice_call_response(request.req_timestamp, false)).await;
+                        }
+                        return true;
+                    }
                     if request.is_connect {
                         self.voice_call_request_timestamp = Some(
                             NonZeroI64::new(request.req_timestamp)
@@ -4957,6 +4981,7 @@ impl Connection {
     }
 
     pub async fn handle_voice_call(&mut self, accepted: bool) {
+        let accepted = accepted && !cfg!(target_os = "windows");
         if let Some(ts) = self.voice_call_request_timestamp.take() {
             let msg = new_voice_call_response(ts.get(), accepted);
             if accepted {
