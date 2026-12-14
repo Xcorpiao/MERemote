@@ -2762,8 +2762,8 @@ impl Connection {
     #[inline]
     pub fn is_permission_enabled_locally(enable_prefix_option: &str) -> bool {
         if cfg!(target_os = "windows") && matches!(enable_prefix_option,
-            keys::OPTION_ENABLE_AUDIO | keys::OPTION_ENABLE_CAMERA | keys::OPTION_ENABLE_TERMINAL |
-            keys::OPTION_ENABLE_TUNNEL | keys::OPTION_ENABLE_REMOTE_PRINTER) {
+            keys::OPTION_ENABLE_AUDIO | keys::OPTION_ENABLE_CAMERA |
+            keys::OPTION_ENABLE_TUNNEL) {
             return false;
         }
         #[cfg(feature = "flutter")]
@@ -2787,8 +2787,8 @@ impl Connection {
         control_permissions: &Option<ControlPermissions>,
     ) -> bool {
         if cfg!(target_os = "windows") && matches!(enable_prefix_option,
-            keys::OPTION_ENABLE_AUDIO | keys::OPTION_ENABLE_CAMERA | keys::OPTION_ENABLE_TERMINAL |
-            keys::OPTION_ENABLE_TUNNEL | keys::OPTION_ENABLE_REMOTE_PRINTER) {
+            keys::OPTION_ENABLE_AUDIO | keys::OPTION_ENABLE_CAMERA |
+            keys::OPTION_ENABLE_TUNNEL) {
             return false;
         }
         use hbb_common::rendezvous_proto::control_permissions::Permission;
@@ -3601,13 +3601,6 @@ impl Connection {
                     }
                 }
                 Some(message::Union::FileAction(fa)) => {
-                    if cfg!(target_os = "windows") {
-                        if let Some(file_action::Union::Send(s)) = fa.union.as_ref() {
-                            if JobType::from_proto(s.file_type) == JobType::Printer {
-                                return true;
-                            }
-                        }
-                    }
                     let mut handle_fa = self.file_transfer.is_some();
                     if !handle_fa {
                         if let Some(file_action::Union::Send(s)) = fa.union.as_ref() {

@@ -387,7 +387,7 @@ impl Client {
         ),
         (i32, String),
     )> {
-        if cfg!(target_os = "windows") && !matches!(conn_type, ConnType::DEFAULT_CONN | ConnType::FILE_TRANSFER) {
+        if cfg!(target_os = "windows") && !matches!(conn_type, ConnType::DEFAULT_CONN | ConnType::FILE_TRANSFER | ConnType::TERMINAL) {
             bail!("Connection type disabled by ME Remote policy");
         }
         debug_assert!(peer == interface.get_id());

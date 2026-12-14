@@ -366,6 +366,7 @@ class _ConnectionPageState extends State<ConnectionPage>
       entries: [
         action('Connect'),
         action('Transfer file', isFileTransfer: true),
+        action('${translate('Terminal')} (beta)', isTerminal: true),
 
       ],
     );
@@ -592,6 +593,10 @@ class _ConnectionPageState extends State<ConnectionPage>
                                     (
                                       'Transfer file',
                                       () => onConnect(isFileTransfer: true)
+                                    ),
+                                    (
+                                      '${translate('Terminal')} (beta)',
+                                      () => onConnect(isTerminal: true)
                                     ),
                                   ]
                                       .map<MenuEntryBase<String>>(
