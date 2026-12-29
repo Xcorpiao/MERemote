@@ -1,5 +1,7 @@
 mod artifact;
 mod download;
+#[cfg(target_os = "windows")]
+pub(crate) mod me_update;
 
 use crate::common::do_check_software_update;
 use artifact::verified_update_artifact_from_release_page_url;
