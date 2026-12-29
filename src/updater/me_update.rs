@@ -1,6 +1,6 @@
 //! ME-only update channel. The signing private key never belongs in this repository.
 use hbb_common::{
-    anyhow::anyhow, bail, log,
+    anyhow::anyhow, bail, log, tokio,
     sodiumoxide::{self, crypto::sign::{verify_detached, PublicKey, Signature}},
     ResultType,
 };
